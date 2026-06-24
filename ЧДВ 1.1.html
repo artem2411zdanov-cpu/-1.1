@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Чаевые Для Всех</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', system-ui, sans-serif; }
+
+        body {
+            background: #08080e; color: #e0e0ea;
+            display: flex; justify-content: center; align-items: center;
+            min-height: 100vh; margin: 0; padding: 0;
+            transition: background 0.4s ease, color 0.4s ease;
+        }
+        body.light {
+            background: #f5f5fa; color: #1a1a2e;
+        }
+
+        .app {
+            width: 100%; max-width: 460px;
+            min-height: 100vh;
+            background: #10101a; padding: 24px 20px;
+            display: flex; flex-direction: column; gap: 16px;
+            transition: background 0.4s ease, color 0.4s ease;
+        }
+        body.light .app { background: #ffffff; }
+
+        @media (min-width: 500px) {
+            .app { min-height: auto; border-radius: 40px; box-shadow: 0 20px 60px rgba(0,0,0,0.9); margin: 24px; }
+        }
+
+        .hidden { display: none !important; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Шапка */
+        .header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.05);
+            animation: fadeIn 0.4s ease;
+        }
+        body.light .header { border-color: rgba(0,0,0,0.05); }
+        .header h1 { font-size: 24px; font-weight: 800; color: #a78bfa; margin: 0; }
+        .header .greeting { font-size: 14px; color: #8a8a9a; }
+        .header .actions { display: flex; gap: 10px; align-items: center; }
+        .header .avatar {
+            width: 36px; height: 36px; border-radius: 50%;
+            background: #2a2a3a; display: flex; align-items: center; justify-content: center;
+            font-size: 14px; font-weight: 700; color: #a78bfa; cursor: pointer;
+            border: 1px solid #a78bfa; transition: 0.2s;
+        }
+        .header .avatar:active { transform: scale(0.94); }
+        .header .settings-btn {
+            background: transparent; border: none; color: #8a8a9a;
+            font-size: 20px; cursor: pointer; transition: 0.2s;
+        }
+        .header .settings-btn:active { transform: scale(0.94); }
+
+        .input-group {
+            background: #181824; border-radius: 16px; padding: 14px 16px;
+            border: 1px solid #2a2a3a; animation: fadeIn 0.4s ease; transition: 0.2s;
+        }
+        body.light .input-group { background: #f5f5fa; border-color: #e0e0e8; }
+        .input-group:focus-within { border-color: #a78bfa; }
+        .input-group label { font-size: 13px; color: #8a8a9a; display: block; margin-bottom: 4px; }
+        .input-group input {
+            background: transparent; border: none; width: 100%;
+            font-size: 20px; font-weight: 600; color: inherit; outline: none; transition: 0.2s;
+        }
+        .input-group input::placeholder { color: #4a4a5a; }
+
+        .slider-block {
+            background: #181824; border-radius: 16px; padding: 14px 16px;
+            border: 1px solid #2a2a3a; animation: fadeIn 0.5s ease; transition: 0.2s;
+        }
+        body.light .slider-block { background: #f5f5fa; border-color: #e0e0e8; }
+        .slider-header { display: flex; justify-content: space-between; align-items: center; }
+        .slider-header span { font-weight: 600; font-size: 15px; }
+        .slider-value { display: flex; align-items: center; gap: 6px; font-weight: 700; color: #a78bfa; font-size: 18px; }
+        .slider-max { color: #4a4a5a; font-weight: 400; font-size: 14px; }
+        input[type=range] {
+            -webkit-appearance: none; width: 100%; height: 4px;
+            background: #2a2a3a; border-radius: 10px; outline: none; margin-top: 6px; transition: 0.2s;
+        }
+        body.light input[type=range] { background: #d0d0d8; }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none; width: 20px; height: 20px;
+            background: #a78bfa; border-radius: 50%; cursor: pointer; transition: 0.15s;
+        }
+        input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.1); }
+
+        .result-block {
+            background: #181824; border-radius: 16px; padding: 18px 16px;
+            border: 1px solid #2a2a3a; animation: fadeIn 0.6s ease; transition: 0.2s;
+        }
+        body.light .result-block { background: #f5f5fa; border-color: #e0e0e8; }
+        .result-row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 15px; transition: 0.2s; }
+        .result-row .label { color: #8a8a9a; }
+        .result-row .value { font-weight: 700; color: #a78bfa; }
+        .result-row .value.highlight { color: #ffd700; font-size: 20px; }
+        .extra-tip {
+            background: #1f1f30; border-radius: 12px; padding: 12px;
+            text-align: center; border: 1px solid #2a2a3a; margin-top: 12px; font-size: 14px; transition: 0.2s;
+        }
+        body.light .extra-tip { background: #e8e8f0; border-color: #d0d0d8; }
+
+        .btn-primary {
+            background: #a78bfa; border: none; padding: 14px; border-radius: 14px;
+            font-weight: 700; color: #fff; font-size: 16px; cursor: pointer; transition: 0.2s;
+            width: 100%; text-align: center;
+        }
+        .btn-primary:active { transform: scale(0.97); }
+
+        /* Профиль */
+        .profile-screen { animation: fadeIn 0.4s ease; }
+        .back-btn { background: transparent; border: none; color: #a78bfa; font-size: 14px; cursor: pointer; margin-bottom: 12px; transition: 0.2s; }
+        .back-btn:active { transform: scale(0.97); }
+
+        .profile-card {
+            background: #181824; border-radius: 16px; padding: 16px; border: 1px solid #2a2a3a; transition: 0.2s;
+        }
+        body.light .profile-card { background: #f5f5fa; border-color: #e0e0e8; }
+
+        .profile-row {
+            display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #2a2a3a; transition: 0.2s;
+        }
+        body.light .profile-row { border-color: #e0e0e8; }
+        .profile-row:last-child { border-bottom: none; }
+
+        .toggle {
+            width: 44px; height: 24px; background: #2a2a3a; border-radius: 12px; cursor: pointer; transition: 0.3s; position: relative;
+        }
+        body.light .toggle { background: #d0d0d8; }
+        .toggle.on { background: #a78bfa; }
+        .toggle::after {
+            content: ''; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px;
+            background: #fff; border-radius: 50%; transition: 0.3s;
+        }
+        .toggle.on::after { left: 22px; }
+
+        .auth-screen {
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            min-height: 100vh; padding: 30px; gap: 16px; animation: fadeIn 0.5s ease;
+        }
+        .auth-screen h1 { font-size: 32px; font-weight: 800; color: #a78bfa; }
+        .auth-screen input {
+            width: 100%; padding: 14px; border-radius: 12px;
+            background: #1a1a2e; border: 1px solid #2a2a3a; color: #e0e0ea;
+            font-size: 16px; outline: none; transition: 0.2s;
+        }
+        body.light .auth-screen input { background: #f0f0f5; border-color: #ddd; color: #1a1a2e; }
+        .auth-screen input:focus { border-color: #a78bfa; }
+        .auth-screen .switch { color: #8a8a9a; font-size: 14px; cursor: pointer; text-align: center; transition: 0.2s; }
+        .auth-screen .switch span { color: #a78bfa; font-weight: 600; }
+        .auth-screen button {
+            width: 100%; padding: 14px; border: none; border-radius: 12px;
+            background: #a78bfa; color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; transition: 0.2s;
+        }
+        .auth-screen button:active { transform: scale(0.97); }
+
+        .history-item {
+            padding: 10px 0; border-bottom: 1px solid #2a2a3a; font-size: 14px; transition: 0.2s;
+        }
+        body.light .history-item { border-color: #e0e0e8; }
+        .history-item:last-child { border-bottom: none; }
+        .history-item .date { color: #8a8a9a; font-size: 12px; }
+        .history-item .detail { display: flex; justify-content: space-between; margin-top: 4px; }
+    </style>
+</head>
+<body>
+
+<div id="authScreen" class="auth-screen">
+    <h1>Чаевые</h1>
+    <div style="font-size: 18px; font-weight: 300; color: #8a8a9a;">Для всех</div>
+    <div id="loginForm" style="width: 100%;">
+        <input type="text" id="loginNick" placeholder="Никнейм">
+        <input type="password" id="loginPass" placeholder="Пароль" style="margin-top: 12px;">
+        <button onclick="handleLogin()">Войти</button>
+        <div class="switch" onclick="toggleAuthMode()">Нет аккаунта? <span>Зарегистрироваться</span></div>
+    </div>
+    <div id="regForm" class="hidden" style="width: 100%;">
+        <input type="text" id="regNick" placeholder="Придумай никнейм">
+        <input type="password" id="regPass" placeholder="Придумай пароль" style="margin-top: 12px;">
+        <input type="password" id="regPass2" placeholder="Повтори пароль" style="margin-top: 12px;">
+        <button onclick="handleRegister()">Зарегистрироваться</button>
+        <div class="switch" onclick="toggleAuthMode()">Есть аккаунт? <span>Войти</span></div>
+    </div>
+    <div id="authMsg" style="color: #f87171; font-size: 14px; margin-top: 8px;"></div>
+</div>
+
+<div id="mainApp" class="hidden">
+    <div class="header">
+        <div><h1>Чаевые</h1></div>
+        <div class="actions">
+            <span class="greeting" id="greeting">Привет</span>
+            <div class="avatar" id="avatarBtn">A</div>
+            <button class="settings-btn" onclick="goToProfile()">⚙</button>
+        </div>
+    </div>
+
+    <div class="input-group">
+        <label>Сумма счёта</label>
+        <input type="text" id="billInput" placeholder="0.00" inputmode="decimal">
+    </div>
+
+    <div class="slider-block">
+        <div class="slider-header"><span>Как накормили</span><div class="slider-value"><span id="foodDisplay">5</span><span class="slider-max">/ 10</span></div></div>
+        <input type="range" id="foodSlider" min="0" max="10" step="1" value="5">
+    </div>
+    <div class="slider-block">
+        <div class="slider-header"><span>Как обслужили</span><div class="slider-value"><span id="serviceDisplay">5</span><span class="slider-max">/ 10</span></div></div>
+        <input type="range" id="serviceSlider" min="0" max="10" step="1" value="5">
+    </div>
+    <div class="slider-block">
+        <div class="slider-header"><span>Сколько человек</span><div class="slider-value"><span id="peopleDisplay">1</span><span class="slider-max">/ 10</span></div></div>
+        <input type="range" id="peopleSlider" min="1" max="10" step="1" value="1">
+    </div>
+
+    <div class="result-block" id="resultBlock">
+        <div class="result-row"><span class="label">Чаевые</span><span class="value highlight" id="tipResult">0.00 ₽</span></div>
+        <div class="result-row"><span class="label">Итого к оплате</span><span class="value" id="totalResult">0.00 ₽</span></div>
+        <div class="result-row"><span class="label">На человека</span><span class="value" id="perPersonResult">0.00 ₽</span></div>
+        <div class="extra-tip">
+            ✦ Вы могли бы оставить ещё <span id="extraTipAmount" style="font-weight:700;color:#a78bfa;">0.00 ₽</span><br>
+            <span style="font-size: 13px; color: #8a8a9a;">Все вместе — <span id="extraTotalAmount" style="color:#a78bfa;">0.00 ₽</span></span>
+        </div>
+    </div>
+
+    <button class="btn-primary" onclick="saveToHistory()">Сохранить в историю</button>
+    <div style="text-align: center; font-size: 12px; color: #4a4a5a; padding-top: 8px; animation: fadeIn 0.7s ease;">Двигайте ползунки, чтобы рассчитать чаевые</div>
+</div>
+
+<div id="profileScreen" class="hidden" style="min-height: 100vh; padding-bottom: 40px;">
+    <button class="back-btn" onclick="goToMain()">← Назад</button>
+    <div style="display: flex; gap: 12px; align-items: center; margin-bottom: 16px;">
+        <div class="avatar" style="width: 56px; height: 56px; border-radius: 50%; background: #2a2a3a; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 700; color: #a78bfa; border: 2px solid #a78bfa; transition: 0.2s;">A</div>
+        <div style="flex: 1;">
+            <h3 style="font-size: 18px; margin: 0;">Ник <span style="font-size: 14px; cursor: pointer; color: #8a8a9a; transition: 0.2s;">✎</span></h3>
+            <p style="color: #8a8a9a; font-size: 14px; margin: 0;">Поддержка: artem2411zdanov@gmail.com</p>
+        </div>
+    </div>
+
+    <h3 style="font-size: 18px;">История расчётов</h3>
+    <div id="historyList" style="margin-top: 8px;"></div>
+
+    <h3 style="font-size: 18px; margin-top: 20px;">Настройки</h3>
+    <div class="profile-card">
+        <div class="profile-row">
+            <span>Светлая тема</span>
+            <div class="toggle" id="themeToggle" onclick="toggleTheme()"></div>
+        </div>
+    </div>
+    <button onclick="logout()" style="margin-top: 20px; background: transparent; border: 1px solid #f87171; color: #f87171; padding: 12px; border-radius: 14px; width: 100%; font-weight: 600; cursor: pointer; transition: 0.2s; font-size: 14px;">Выйти</button>
+</div>
+
+<script>
+    let isLogin = true, currentUser = null;
+    let users = JSON.parse(localStorage.getItem('tip_users')) || {};
+
+    function toggleAuthMode() {
+        isLogin = !isLogin;
+        document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
+        document.getElementById('regForm').classList.toggle('hidden', isLogin);
+        document.getElementById('authMsg').textContent = '';
+    }
+
+    function handleRegister() {
+        const n = document.getElementById('regNick').value.trim(), p = document.getElementById('regPass').value.trim(), p2 = document.getElementById('regPass2').value.trim(), msg = document.getElementById('authMsg');
+        if (!n || !p || !p2) { msg.textContent = 'Заполни все поля!'; return; }
+        if (p !== p2) { msg.textContent = 'Пароли не совпадают!'; return; }
+        if (users[n]) { msg.textContent = 'Этот ник уже занят!'; return; }
+        users[n] = { password: p, history: [], avatar: null, theme: 'dark' };
+        localStorage.setItem('tip_users', JSON.stringify(users));
+        msg.style.color = '#4ade80'; msg.textContent = 'Аккаунт создан! Войдите.'; setTimeout(() => toggleAuthMode(), 1000);
+    }
+
+    function handleLogin() {
+        const n = document.getElementById('loginNick').value.trim(), p = document.getElementById('loginPass').value.trim(), msg = document.getElementById('authMsg');
+        if (!users[n]) { msg.textContent = 'Такого пользователя нет!'; return; }
+        if (users[n].password !== p) { msg.textContent = 'Неверный пароль!'; return; }
+        currentUser = n; localStorage.setItem('tip_current', n); enterApp();
+    }
+
+    function enterApp() {
+        document.getElementById('authScreen').classList.add('hidden');
+        document.getElementById('mainApp').classList.remove('hidden');
+        document.getElementById('greeting').textContent = `Привет, ${currentUser}`;
+        loadUserData();
+        if (users[currentUser].theme === 'light') { document.body.classList.add('light'); document.getElementById('themeToggle').classList.add('on'); }
+        updateUI();
+    }
+
+    function logout() { localStorage.removeItem('tip_current'); currentUser = null; document.getElementById('mainApp').classList.add('hidden'); document.getElementById('profileScreen').classList.add('hidden'); document.getElementById('authScreen').classList.remove('hidden'); }
+
+    function loadUserData() {
+        const data = users[currentUser];
+        document.querySelector('#profileScreen h3').innerHTML = `Ник <span style="font-size: 14px; cursor: pointer; color: #8a8a9a;" onclick="editNick()">✎</span>`;
+        renderHistory();
+    }
+
+    function renderHistory() {
+        const list = document.getElementById('historyList'), data = users[currentUser];
+        if (!data.history || !data.history.length) { list.innerHTML = '<div style="color: #6a6a7a; font-size: 14px; padding: 12px 0;">История пуста</div>'; return; }
+        list.innerHTML = '';
+        data.history.slice().reverse().forEach(item => {
+            const d = document.createElement('div'); d.className = 'history-item';
+            d.innerHTML = `<div class="date">${item.date}</div><div class="detail"><span>Счёт: ${item.bill} ₽</span><span>Чаевые: ${item.tip} ₽</span></div>`;
+            list.appendChild(d);
+        });
+    }
+
+    function saveToHistory() {
+        const b = parseBill();
+        if (b <= 0) { alert('Введите сумму счёта!'); return; }
+        const tip = calculateTip(), people = parseInt(document.getElementById('peopleSlider').value), food = parseInt(document.getElementById('foodSlider').value), service = parseInt(document.getElementById('serviceSlider').value), date = new Date().toLocaleString();
+        users[currentUser].history.push({ date, bill: b.toFixed(2), tip: tip.toFixed(2), perPerson: (tip / people).toFixed(2), food, service });
+        localStorage.setItem('tip_users', JSON.stringify(users));
+        renderHistory(); alert('Сохранено в историю!');
+    }
+
+    function editNick() {
+        const n = prompt('Введите новый никнейм:', currentUser);
+        if (!n || n.trim() === currentUser) return;
+        if (users[n.trim()]) { alert('Этот ник уже занят!'); return; }
+        const data = users[currentUser]; delete users[currentUser]; currentUser = n.trim(); users[currentUser] = data;
+        localStorage.setItem('tip_users', JSON.stringify(users)); localStorage.setItem('tip_current', currentUser);
+        loadUserData(); document.getElementById('greeting').textContent = `Привет, ${currentUser}`;
+    }
+
+    function toggleTheme() {
+        document.body.classList.toggle('light'); document.getElementById('themeToggle').classList.toggle('on');
+        if (currentUser) { users[currentUser].theme = document.body.classList.contains('light') ? 'light' : 'dark'; localStorage.setItem('tip_users', JSON.stringify(users)); }
+    }
+
+    function parseBill() { const v = document.getElementById('billInput').value.replace(/\s/g, '').replace(',', '.'); return parseFloat(v) || 0; }
+    function calculateTip() {
+        const bill = parseBill(), food = parseFloat(document.getElementById('foodSlider').value), service = parseFloat(document.getElementById('serviceSlider').value);
+        let p = Math.max(0, Math.min(30, 10 + (food - 5) + (service - 5)));
+        return bill * (p / 100);
+    }
+
+    function updateUI() {
+        const bill = parseBill(), food = parseInt(document.getElementById('foodSlider').value), service = parseInt(document.getElementById('serviceSlider').value), people = parseInt(document.getElementById('peopleSlider').value);
+        document.getElementById('foodDisplay').textContent = food; document.getElementById('serviceDisplay').textContent = service; document.getElementById('peopleDisplay').textContent = people;
+        const tip = calculateTip(), total = bill + tip, perPerson = total / people;
+        document.getElementById('tipResult').textContent = tip.toFixed(2) + ' ₽'; document.getElementById('totalResult').textContent = total.toFixed(2) + ' ₽'; document.getElementById('perPersonResult').textContent = perPerson.toFixed(2) + ' ₽';
+        const maxTip = bill * (30 / 100), extra = Math.max(0, maxTip - tip);
+        document.getElementById('extraTipAmount').textContent = extra.toFixed(2) + ' ₽'; document.getElementById('extraTotalAmount').textContent = (extra * people).toFixed(2) + ' ₽';
+    }
+
+    function goToProfile() { document.getElementById('mainApp').classList.add('hidden'); document.getElementById('profileScreen').classList.remove('hidden'); loadUserData(); }
+    function goToMain() { document.getElementById('profileScreen').classList.add('hidden'); document.getElementById('mainApp').classList.remove('hidden'); }
+
+    document.getElementById('billInput').addEventListener('input', updateUI);
+    document.getElementById('foodSlider').addEventListener('input', updateUI);
+    document.getElementById('serviceSlider').addEventListener('input', updateUI);
+    document.getElementById('peopleSlider').addEventListener('input', updateUI);
+
+    const saved = localStorage.getItem('tip_current');
+    if (saved && users[saved]) { currentUser = saved; enterApp(); }
+</script>
+</body>
+</html>
